@@ -17,10 +17,9 @@ router.get('/', async (req, res) => {
 // POST /api/households
 router.post('/', async (req, res) => {
   const { name, address, zone, latitude, longitude } = req.body || {};
-  if (!name || !address || !zone) {
-    return res.status(400).json({ message: 'name, address and zone are required' });
+    if (!name || !address || !zone || latitude == null || longitude == null) {
+    return res.status(400).json({ message: 'name, address, zone, latitude and longitude are required' });
   }
-
   const { rows } = await pool.query(
     `INSERT INTO households (name, address, zone, latitude, longitude)
      VALUES ($1,$2,$3,$4,$5) RETURNING *`,
@@ -58,8 +57,8 @@ router.patch('/:id', async (req, res) => {
     return res.status(400).json({ message: 'Invalid household id' });
   }
   const { name, address, zone, latitude, longitude, bin_capacity } = req.body || {};
-  if (!name || !address || !zone || latitude == null || longitude == null) {
-    return res.status(400).json({ message: 'name, address, zone, latitude and longitude are required' });
+    if ([name, address, zone, latitude, longitude, bin_capacity].every((v) => v === undefined)) {
+    return res.status(400).json({ message: 'Provide at least one field to update' });
   }
 
   const { rows } = await pool.query(
