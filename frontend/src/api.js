@@ -16,6 +16,7 @@ const ERROR_ID = {
   'Username already exists': 'Nama pengguna sudah dipakai.',
   'password must be at least 8 characters': 'Kata sandi minimal 8 karakter.',
     'Invalid phone number': 'Nomor WhatsApp tidak valid. Contoh: 0812xxxxxxx atau 62812xxxxxxx.',
+      'Household has schedules or history and cannot be deleted': 'Rumah ini sudah punya jadwal atau riwayat, jadi tidak bisa dihapus.',
 };
 
 async function request(path, options = {}) {
@@ -170,6 +171,11 @@ export const api = {
   async setFillLevel(id, level) {
     if (!MOCK) return request(`/households/${id}/fill-level`, { method: 'PATCH', body: JSON.stringify({ current_fill_level: level }) });
     mockHouseholds = mockHouseholds.map((x) => (x.household_id === id ? { ...x, current_fill_level: level } : x));
+    return wait({ message: 'ok' });
+  },
+    async deleteHousehold(id) {
+    if (!MOCK) return request(`/households/${id}`, { method: 'DELETE' });
+    mockHouseholds = mockHouseholds.filter((x) => x.household_id !== id);
     return wait({ message: 'ok' });
   },
   // ---- officer management (operator) ----
