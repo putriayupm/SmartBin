@@ -80,4 +80,24 @@ router.patch('/:id', async (req, res) => {
   res.json(rows[0]);
 });
 
+// DELETE /api/households/:id (only when the household has no schedules or collection history)
+router.delete('/:id', async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_RE.test(id)) {
+    return res.status(400).json({ message: 'Invalid household id' });
+  }
+  try {
+    const { rowCount } = await pool.query('DELETE FROM households WHERE household_id = $1', [id]);
+    if (rowCount === 0) {
+      return res.status(404).json({ message: 'Household not found' });
+    }
+    res.json({ message: 'ok' });
+  } catch (err) {
+    if (err.code === '23503') { // foreign key violation
+      return res.status(409).json({ message: 'Household has schedules or history and cannot be deleted' });
+    }
+    throw err;
+  }
+});
+
 export default router;

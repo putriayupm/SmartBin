@@ -57,8 +57,8 @@ export default function Households() {
         <input placeholder="Nama" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         <input placeholder="Alamat" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} required />
         <input placeholder="Zona (A/B/C)" value={form.zone} onChange={(e) => setForm({ ...form, zone: e.target.value })} required maxLength={2} />
-        <input placeholder="Latitude" type="number" step="any" value={form.latitude} onChange={(e) => setForm({ ...form, latitude: e.target.value })} />
-        <input placeholder="Longitude" type="number" step="any" value={form.longitude} onChange={(e) => setForm({ ...form, longitude: e.target.value })} />
+        <input placeholder="Latitude" type="number" step="any" value={form.latitude} onChange={(e) => setForm({ ...form, latitude: e.target.value })} required />
+        <input placeholder="Longitude" type="number" step="any" value={form.longitude} onChange={(e) => setForm({ ...form, longitude: e.target.value })} required />
         <button type="submit">Tambah</button>
       </form>
 
@@ -78,7 +78,8 @@ export default function Households() {
                     <td>{r.current_fill_level}</td>
                     <td>
                       <button onClick={() => saveEdit(r.household_id)}>Simpan</button>
-                      <button onClick={() => setEditId(null)}>Batal</button>
+                      <button onClick={() => { setEditId(r.household_id); setEdit({ name: r.name, address: r.address, zone: r.zone }); }}>Ubah</button>
+                      <button onClick={() => { if (window.confirm(`Hapus ${r.name}?`)) run(() => api.deleteHousehold(r.household_id)); }}>Hapus</button>
                     </td>
                   </>
                 ) : (
